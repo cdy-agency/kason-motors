@@ -46,3 +46,7 @@ For an existing blog database, also review and apply `supabase/migrations/202610
 In the article editor, upload multiple images to the article gallery and choose one as the cover; remaining gallery images appear below the article text. Inline Tiptap images are also supported. Blog image uploads are limited to JPEG, PNG, WebP, or GIF files up to 8 MB each.
 
 Set `NEXT_PUBLIC_SITE_URL` to the canonical production origin to enable absolute canonical and Open Graph URLs.
+
+## Promotions
+
+Administrators can create and manage promotions at `/admin/promotions`; active offers are shown on `/promotions`. Apply `supabase/migrations/20261202120000_promotions.sql` and `supabase/migrations/20261203000000_promotion_image.sql` to the Supabase project. Promotion dates are inclusive Rwanda calendar dates. Optional promotion images are uploaded to Cloudinary using the `NEXT_CLOUD_NAME`, `NEXT_CLOUDINARY_API_KEY`, and `NEXT_CLOUDINARY_SECRET` environment variables. The Vercel Cron Job in `vercel.json` runs daily at midnight in Kigali to activate scheduled promotions and end expired ones; set a strong `CRON_SECRET` in the deployment environment.

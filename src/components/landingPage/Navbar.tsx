@@ -19,6 +19,7 @@ import {
   Mail,
   ClipboardList,
   Newspaper,
+  BadgePercent,
 } from "lucide-react";
 import { CONTACT_PHONE_NUMBERS } from "@/lib/contact";
 import {
@@ -30,6 +31,7 @@ const navLinks = PRIMARY_NAV_LINKS;
 const discoverIcons = {
   "/about-us": <Info size={15} />,
   "/blog": <Newspaper size={15} />,
+  "/promotions": <BadgePercent size={15} />,
   "/services": <Wrench size={15} />,
   "/contact": <Mail size={15} />,
   "/mentenance": <ClipboardList size={15} />,

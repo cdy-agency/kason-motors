@@ -11,6 +11,8 @@ type DatePickerProps = {
   ariaLabel?: string;
   minDate?: Date;
   placeholder?: string;
+  variant?: "light" | "dark";
+  disablePastDates?: boolean;
   className?: string;
 };
 
@@ -35,6 +37,8 @@ export function DatePicker({
   ariaLabel,
   minDate,
   placeholder = "Select a date",
+  variant = "dark",
+  disablePastDates = true,
   className = "",
 }: DatePickerProps) {
   const [open, setOpen] = useState(false);
@@ -43,7 +47,8 @@ export function DatePicker({
   today.setHours(0, 0, 0, 0);
   const earliestDate = minDate ? new Date(minDate) : undefined;
   earliestDate?.setHours(0, 0, 0, 0);
-  const disabledBefore = earliestDate ?? today;
+  const disabledBefore = earliestDate ?? (disablePastDates ? today : undefined);
+  const isLight = variant === "light";
 
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
@@ -51,7 +56,11 @@ export function DatePicker({
         <button
           type="button"
           aria-label={ariaLabel}
-          className={`inline-flex w-full items-center justify-between gap-2 rounded-lg border border-line/30 bg-bg px-3 py-2.5 text-left text-sm text-font outline-none transition-colors hover:border-primary/60 focus:border-primary focus:ring-2 focus:ring-primary/30 ${className}`}
+          className={`inline-flex w-full items-center justify-between gap-2 rounded-lg border px-3 py-2.5 text-left text-sm outline-none transition-colors hover:border-primary/60 focus:border-primary focus:ring-2 focus:ring-primary/30 ${
+            isLight
+              ? "border-gray-200 bg-white text-gray-700"
+              : "border-line/30 bg-bg text-font"
+          } ${className}`}
         >
           <span className={value ? "" : "text-gray-mid"}>
             {selectedDate
@@ -67,7 +76,11 @@ export function DatePicker({
         <Popover.Content
           align="start"
           sideOffset={5}
-          className="z-[150] rounded-lg border border-line/30 bg-gray-dark p-2 text-font shadow-xl"
+          className={`z-[150] rounded-lg border p-2 shadow-xl ${
+            isLight
+              ? "border-gray-200 bg-white text-gray-900"
+              : "border-line/30 bg-gray-dark text-font"
+          }`}
         >
           <DayPicker
             mode="single"
@@ -76,26 +89,32 @@ export function DatePicker({
               onChange(date ? formatIsoDate(date) : "");
               if (date) setOpen(false);
             }}
-            disabled={{ before: disabledBefore }}
+            disabled={
+              disabledBefore ? { before: disabledBefore } : undefined
+            }
             startMonth={disabledBefore}
             className="kason-calendar"
             classNames={{
               root: "w-fit p-2",
               month: "space-y-4",
               month_caption: "relative flex h-8 items-center justify-center",
-              caption_label: "text-sm font-semibold text-font",
+              caption_label: `text-sm font-semibold ${isLight ? "text-gray-900" : "text-font"}`,
               nav: "flex items-center gap-1",
               button_previous:
-                "absolute left-0 top-0 inline-flex h-8 w-8 items-center justify-center rounded-md text-gray-mid hover:bg-primary/15 hover:text-font",
+                `absolute left-0 top-0 inline-flex h-8 w-8 items-center justify-center rounded-md ${isLight ? "text-gray-500 hover:bg-primary/10 hover:text-gray-900" : "text-gray-mid hover:bg-primary/15 hover:text-font"}`,
               button_next:
-                "absolute right-0 top-0 inline-flex h-8 w-8 items-center justify-center rounded-md text-gray-mid hover:bg-primary/15 hover:text-font",
+                `absolute right-0 top-0 inline-flex h-8 w-8 items-center justify-center rounded-md ${isLight ? "text-gray-500 hover:bg-primary/10 hover:text-gray-900" : "text-gray-mid hover:bg-primary/15 hover:text-font"}`,
               month_grid: "w-full border-collapse",
               weekdays: "flex",
-              weekday: "w-9 text-center text-xs font-medium text-gray-mid",
+              weekday: `w-9 text-center text-xs font-medium ${isLight ? "text-gray-500" : "text-gray-mid"}`,
               week: "mt-1 flex w-full",
               day: "relative h-9 w-9 p-0 text-center text-sm",
               day_button:
-                "inline-flex h-9 w-9 items-center justify-center rounded-md text-sm font-medium text-font hover:bg-primary/15 focus:outline-none focus:ring-2 focus:ring-primary",
+                `inline-flex h-9 w-9 items-center justify-center rounded-md text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary ${
+                  isLight
+                    ? "text-gray-900 hover:bg-primary/10"
+                    : "text-font hover:bg-primary/15"
+                }`,
               selected: "[&>button]:bg-primary [&>button]:text-white",
               disabled: "[&>button]:pointer-events-none [&>button]:opacity-35",
               today: "[&>button]:ring-1 [&>button]:ring-primary/60",

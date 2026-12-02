@@ -13,6 +13,7 @@ import {
   Newspaper,
   Tags,
   Images,
+  TicketPercent,
   type LucideIcon,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -78,6 +79,12 @@ const menuGroups: MenuGroup[] = [
   {
     label: "Website",
     items: [
+      {
+        label: "Promotions",
+        href: "/admin/promotions",
+        icon: TicketPercent,
+        badge: null,
+      },
       {
         label: "Hero Banners",
         href: "/admin/hero",

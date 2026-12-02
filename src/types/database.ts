@@ -172,6 +172,49 @@ export type Database = {
         Relationships: [];
       };
 
+      promotions: {
+        Row: {
+          benefits: string[];
+          created_at: string;
+          description: string;
+          eligibility: string;
+          end_date: string;
+          id: string;
+          image_url: string | null;
+          start_date: string;
+          status: "scheduled" | "active" | "ended";
+          title: string;
+          updated_at: string;
+        };
+        Insert: {
+          benefits: string[];
+          created_at?: string;
+          description?: string;
+          eligibility: string;
+          end_date: string;
+          image_url?: string | null;
+          id?: string;
+          start_date: string;
+          status?: "scheduled" | "active" | "ended";
+          title: string;
+          updated_at?: string;
+        };
+        Update: {
+          benefits?: string[];
+          created_at?: string;
+          description?: string;
+          eligibility?: string;
+          end_date?: string;
+          image_url?: string | null;
+          id?: string;
+          start_date?: string;
+          status?: "scheduled" | "active" | "ended";
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+
       blog_post_tags: {
         Row: {
           post_id: string;

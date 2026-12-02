@@ -6,6 +6,7 @@ export const PRIMARY_NAV_LINKS = [
 export const DISCOVER_NAV_LINKS = [
   { label: "About Us", href: "/about-us" },
   { label: "Blog & News", href: "/blog" },
+  { label: "Promotions", href: "/promotions" },
   { label: "Our Services", href: "/services" },
   { label: "Contact Us", href: "/contact" },
   { label: "Maintenance", href: "/mentenance" },
