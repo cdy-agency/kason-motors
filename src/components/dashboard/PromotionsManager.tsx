@@ -24,7 +24,7 @@ const emptyForm: PromotionInput = {
   description: "",
   eligibility: "",
   benefits: [],
-  image_url: null,
+  image_urls: [],
   start_date: "",
   end_date: "",
 };
@@ -182,7 +182,7 @@ export default function PromotionsManager() {
       description: promotion.description,
       eligibility: promotion.eligibility,
       benefits: promotion.benefits,
-      image_url: promotion.image_url,
+      image_urls: promotion.image_urls,
       start_date: promotion.start_date,
       end_date: promotion.end_date,
     });
@@ -192,26 +192,40 @@ export default function PromotionsManager() {
     setFormOpen(true);
   };
 
-  const uploadPromotionImage = async (file: File | undefined) => {
-    if (!file) return;
+  const uploadPromotionImages = async (files: FileList | null) => {
+    if (!files?.length) return;
+    const selectedFiles = Array.from(files);
+    if (form.image_urls.length + selectedFiles.length > 10) {
+      setError("A promotion can have up to 10 flyers.");
+      return;
+    }
+
     setUploadingImage(true);
     setError("");
 
     try {
-      const formData = new FormData();
-      formData.set("file", file);
-      const response = await fetch("/api/admin/promotions/upload", {
-        method: "POST",
-        body: formData,
-      });
-      const result = await readApiResult(response);
-      if (!response.ok || !result.imageUrl) {
-        throw new Error(
-          result.error || result.message || "Failed to upload promotion image.",
-        );
-      }
+      for (const [index, file] of selectedFiles.entries()) {
+        const formData = new FormData();
+        formData.set("file", file);
+        const response = await fetch("/api/admin/promotions/upload", {
+          method: "POST",
+          body: formData,
+        });
+        const result = await readApiResult(response);
+        if (!response.ok || !result.imageUrl) {
+          throw new Error(
+            result.error ||
+              result.message ||
+              `Failed to upload flyer ${index + 1}.`,
+          );
+        }
 
-      setForm((current) => ({ ...current, image_url: result.imageUrl ?? null }));
+        const imageUrl = result.imageUrl;
+        setForm((current) => ({
+          ...current,
+          image_urls: [...current.image_urls, imageUrl],
+        }));
+      }
     } catch (uploadError) {
       setError(
         uploadError instanceof Error
@@ -597,36 +611,65 @@ export default function PromotionsManager() {
 
               <div>
                 <p className={labelClass}>
-                  Promotion image{" "}
-                  <span className="font-normal text-gray-400">(optional)</span>
+                  Promotion flyers{" "}
+                  <span className="font-normal text-gray-400">
+                    (optional, up to 10)
+                  </span>
                 </p>
-                <div className="mt-2 flex flex-col gap-4 rounded-2xl border border-dashed border-gray-300 bg-gray-50/80 p-4 sm:flex-row sm:items-center">
-                  {form.image_url ? (
-                    <Image
-                      src={form.image_url}
-                      alt={`${form.title || "Promotion"} preview`}
-                      width={160}
-                      height={112}
-                      unoptimized
-                      className="h-28 w-40 rounded-xl object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-28 w-40 shrink-0 items-center justify-center rounded-xl bg-white text-gray-400 ring-1 ring-gray-200">
-                      <ImagePlus size={30} />
-                    </div>
-                  )}
-                  <div className="flex-1">
+                <div className="mt-2 border border-dashed border-gray-300 bg-gray-50/80 p-4">
+                  <div className="flex flex-wrap gap-3">
+                    {form.image_urls.map((imageUrl, index) => (
+                      <div
+                        key={imageUrl}
+                        className="relative w-28 border border-gray-200 bg-white p-2"
+                      >
+                        <div className="relative aspect-[3/4] bg-gray-100">
+                          <Image
+                            src={imageUrl}
+                            alt={`${form.title || "Promotion"} flyer ${index + 1}`}
+                            fill
+                            unoptimized
+                            sizes="112px"
+                            className="object-contain"
+                          />
+                        </div>
+                        <span className="mt-1 block truncate text-center text-xs text-gray-500">
+                          Flyer {index + 1}
+                        </span>
+                        <button
+                          type="button"
+                          disabled={uploadingImage || saving}
+                          onClick={() =>
+                            setForm((current) => ({
+                              ...current,
+                              image_urls: current.image_urls.filter(
+                                (_, itemIndex) => itemIndex !== index,
+                              ),
+                            }))
+                          }
+                          aria-label={`Remove flyer ${index + 1}`}
+                          className="absolute right-1 top-1 flex h-7 w-7 items-center justify-center border border-gray-200 bg-white/95 text-gray-600 shadow-sm transition hover:border-red-200 hover:text-red-600 disabled:opacity-50"
+                        >
+                          <X size={14} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="mt-4">
                     <p className="text-sm font-semibold text-gray-800">
-                      {form.image_url ? "Image ready" : "Add a visual to your offer"}
+                      {form.image_urls.length
+                        ? `${form.image_urls.length} of 10 flyers added`
+                        : "Add promotion flyers"}
                     </p>
                     <p className="mt-1 text-xs leading-5 text-gray-500">
-                      JPEG, PNG, or WebP. Maximum file size: 8 MB.
+                      Upload one or more JPEG, PNG, or WebP flyers. Maximum
+                      file size: 8 MB each.
                     </p>
                     <div className="mt-3 flex flex-wrap items-center gap-2">
                       <label
                         htmlFor="promotion-image-upload"
-                        className={`inline-flex cursor-pointer items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-700 transition hover:border-primary/40 hover:bg-primary/5 ${
-                          uploadingImage || saving
+                        className={`inline-flex cursor-pointer items-center gap-2 border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-700 transition hover:border-primary/40 hover:bg-primary/5 ${
+                          uploadingImage || saving || form.image_urls.length >= 10
                             ? "pointer-events-none opacity-50"
                             : ""
                         }`}
@@ -638,37 +681,28 @@ export default function PromotionsManager() {
                         )}
                         {uploadingImage
                           ? "Uploading..."
-                          : form.image_url
-                            ? "Change image"
-                            : "Upload image"}
+                          : "Add flyers"}
                       </label>
                       <input
                         id="promotion-image-upload"
                         type="file"
                         accept="image/jpeg,image/png,image/webp"
+                        multiple
                         className="sr-only"
-                        disabled={uploadingImage || saving}
+                        disabled={
+                          uploadingImage ||
+                          saving ||
+                          form.image_urls.length >= 10
+                        }
                         onChange={(event) => {
-                          const file = event.currentTarget.files?.[0];
-                          void uploadPromotionImage(file);
+                          void uploadPromotionImages(event.currentTarget.files);
                           event.currentTarget.value = "";
                         }}
                       />
-                      {form.image_url ? (
-                        <button
-                          type="button"
-                          disabled={uploadingImage || saving}
-                          onClick={() =>
-                            setForm((current) => ({
-                              ...current,
-                              image_url: null,
-                            }))
-                          }
-                          className="rounded-lg px-3 py-2 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
-                        >
-                          Remove image
-                        </button>
-                      ) : null}
+                      <span className="text-xs text-gray-500">
+                        {10 - form.image_urls.length} upload
+                        {10 - form.image_urls.length === 1 ? "" : "s"} remaining
+                      </span>
                     </div>
                   </div>
                 </div>

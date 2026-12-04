@@ -55,6 +55,7 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
       .from("promotions")
       .update({
         ...parsed.data,
+        image_url: parsed.data.image_urls[0] ?? null,
         status: getPromotionStatus(
           parsed.data.start_date,
           parsed.data.end_date,

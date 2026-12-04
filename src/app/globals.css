@@ -31,6 +31,19 @@ body {
   font-family: theme(--font-sans), Arial, sans-serif;
 }
 
+.promotion-slide-progress-fill {
+  animation: promotion-slide-progress 5s linear forwards;
+}
+
+@keyframes promotion-slide-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 * {
   scrollbar-width: thin;
   scrollbar-color: var(--color-gray-mid) transparent;

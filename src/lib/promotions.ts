@@ -16,6 +16,17 @@ export const promotionInputSchema = z
     benefits: z.array(z.string().trim().min(2).max(300)).min(1).max(10),
     start_date: dateSchema,
     end_date: dateSchema,
+    image_urls: z
+      .array(
+        z
+          .string()
+          .url()
+          .refine((value) => value.startsWith("https://res.cloudinary.com/"), {
+            message: "Upload an image using the promotion image uploader.",
+          }),
+      )
+      .max(10, "A promotion can have up to 10 flyers.")
+      .default([]),
     image_url: z
       .string()
       .url()
@@ -23,12 +34,17 @@ export const promotionInputSchema = z
         message: "Upload an image using the promotion image uploader.",
       })
       .nullable()
-      .default(null),
+      .optional(),
   })
   .refine((promotion) => promotion.end_date >= promotion.start_date, {
     message: "The end date must be on or after the start date.",
     path: ["end_date"],
-  });
+  })
+  .transform(({ image_url, image_urls, ...promotion }) => ({
+    ...promotion,
+    image_urls:
+      image_urls.length > 0 ? image_urls : image_url ? [image_url] : [],
+  }));
 
 export type PromotionInput = z.infer<typeof promotionInputSchema>;
 export type PromotionStatus = "scheduled" | "active" | "ended";

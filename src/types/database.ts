@@ -181,6 +181,7 @@ export type Database = {
           end_date: string;
           id: string;
           image_url: string | null;
+          image_urls: string[];
           start_date: string;
           status: "scheduled" | "active" | "ended";
           title: string;
@@ -193,6 +194,7 @@ export type Database = {
           eligibility: string;
           end_date: string;
           image_url?: string | null;
+          image_urls?: string[];
           id?: string;
           start_date: string;
           status?: "scheduled" | "active" | "ended";
@@ -206,6 +208,7 @@ export type Database = {
           eligibility?: string;
           end_date?: string;
           image_url?: string | null;
+          image_urls?: string[];
           id?: string;
           start_date?: string;
           status?: "scheduled" | "active" | "ended";

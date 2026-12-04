@@ -43,7 +43,17 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    return NextResponse.json({ promotions: data });
+    const promotions = data.map((promotion) => ({
+      ...promotion,
+      image_urls:
+        promotion.image_urls.length > 0
+          ? promotion.image_urls
+          : promotion.image_url
+            ? [promotion.image_url]
+            : [],
+    }));
+
+    return NextResponse.json({ promotions });
   } catch (error) {
     console.error("Unexpected error loading promotions", error);
     return NextResponse.json(
@@ -74,6 +84,7 @@ export async function POST(request: NextRequest) {
       .from("promotions")
       .insert({
         ...parsed.data,
+        image_url: parsed.data.image_urls[0] ?? null,
         status: getPromotionStatus(
           parsed.data.start_date,
           parsed.data.end_date,

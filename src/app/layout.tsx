@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Quicksand, JetBrains_Mono } from "next/font/google";
 import WhatsAppButton from "@/components/WhatsAppButton/WhatsAppButton";
+import PromotionAnnouncementPopup from "@/components/promotions/PromotionAnnouncementPopup";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -37,6 +38,7 @@ export default function RootLayout({
       >
         {children}
         <WhatsAppButton />
+        <PromotionAnnouncementPopup />
       </body>
     </html>
   );
