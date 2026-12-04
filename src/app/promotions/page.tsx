@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
-  BadgePercent,
   CalendarDays,
   Check,
   Clock3,
@@ -41,22 +40,7 @@ export default async function PromotionsPage() {
     <main className="min-h-screen bg-bg text-font">
       <Navbar />
 
-      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-5 border-b border-line/25 pb-6">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary-light">
-              Kason Motors offers
-            </p>
-            <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-font sm:text-4xl">
-              Current promotions
-            </h1>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-font/65 sm:text-base">
-              Explore our featured offer, campaign details, and customer
-              benefits.
-            </p>
-          </div>
-        </div>
-
+      <section className="mx-auto max-w-7xl px-4 pb-10 pt-4 sm:px-6 sm:pb-14 sm:pt-6 lg:px-8">
         {promotions === null ? (
           <div
             role="alert"
@@ -89,45 +73,39 @@ export default async function PromotionsPage() {
           </div>
         ) : promotion ? (
           <article className="overflow-hidden border border-line/25 bg-gray-dark shadow-xl shadow-black/20">
-            <div
-              className={`grid ${
-                promotion.image_urls.length > 0
-                  ? "lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]"
-                  : ""
-              }`}
-            >
-              {promotion.image_urls.length > 0 ? (
-                <div className="border-b border-line/25 bg-ink p-4 sm:p-6 lg:border-b-0 lg:border-r">
-                  <PromotionFlyerGallery
-                    title={promotion.title}
-                    images={promotion.image_urls}
-                  />
-                </div>
+            {promotion.image_urls.length > 0 ? (
+              <div className="border-b border-line/20 bg-ink p-3 sm:p-5 lg:p-6">
+                <PromotionFlyerGallery
+                  title={promotion.title}
+                  images={promotion.image_urls}
+                  layout="grid"
+                />
+              </div>
+            ) : null}
+
+            <div className="p-5 sm:p-8 lg:p-10">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-semibold text-font/55">
+                <span className="inline-flex items-center gap-2 text-primary-light">
+                  <CalendarDays size={14} />
+                  {formatDate(promotion.start_date)} –{" "}
+                  {formatDate(promotion.end_date)}
+                </span>
+              </div>
+              <h1 className="mt-3 text-2xl font-extrabold leading-tight tracking-tight text-font sm:text-3xl lg:text-4xl">
+                {promotion.title}
+              </h1>
+              {promotion.description ? (
+                <p className="mt-4 max-w-4xl text-base leading-7 text-font/80 sm:text-lg sm:leading-8">
+                  {promotion.description}
+                </p>
               ) : null}
 
-              <div className="flex flex-col p-5 sm:p-8 lg:p-10">
-                <div className="flex flex-wrap items-center gap-3 text-xs font-bold uppercase tracking-[0.12em]">
-                  <span className="inline-flex items-center gap-2 border border-primary/30 bg-primary/10 px-3 py-2 text-primary-light">
-                    <BadgePercent size={15} />
-                    Featured promotion
-                  </span>
-                  <span className="inline-flex items-center gap-2 text-font/55">
-                    <CalendarDays size={14} />
-                    {formatDate(promotion.start_date)} –{" "}
-                    {formatDate(promotion.end_date)}
-                  </span>
-                </div>
-
-                <h2 className="mt-5 text-2xl font-extrabold leading-tight tracking-tight text-font sm:text-3xl lg:text-4xl">
-                  {promotion.title}
-                </h2>
-                {promotion.description ? (
-                  <p className="mt-4 text-base leading-7 text-font/75">
-                    {promotion.description}
-                  </p>
-                ) : null}
-
-                <div className="mt-7 border-t border-line/20 pt-6">
+              <div
+                className={`grid gap-8 ${
+                  promotion.description ? "mt-7" : ""
+                } border-t border-line/20 pt-7 md:grid-cols-2`}
+              >
+                <div>
                   <h3 className="text-xs font-bold uppercase tracking-[0.15em] text-font/50">
                     Who can benefit
                   </h3>
@@ -136,7 +114,7 @@ export default async function PromotionsPage() {
                   </p>
                 </div>
 
-                <div className="mt-7 border-t border-line/20 pt-6">
+                <div>
                   <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.15em] text-font/50">
                     <Sparkles size={16} className="text-primary-light" />
                     Promotion benefits
@@ -155,20 +133,20 @@ export default async function PromotionsPage() {
                     ))}
                   </ul>
                 </div>
+              </div>
 
-                <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-line/20 pt-6">
-                  <p className="flex items-center gap-2 text-xs text-font/50">
-                    <Clock3 size={14} />
-                    Offer valid through {formatDate(promotion.end_date)}
-                  </p>
-                  <Link
-                    href="/contact"
-                    className="inline-flex items-center gap-2 border border-primary/50 bg-primary px-5 py-3 text-sm font-bold text-white transition hover:bg-primary-dark"
-                  >
-                    Ask us about this offer
-                    <span aria-hidden="true">→</span>
-                  </Link>
-                </div>
+              <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-line/20 pt-6">
+                <p className="flex items-center gap-2 text-xs text-font/50">
+                  <Clock3 size={14} />
+                  Offer valid through {formatDate(promotion.end_date)}
+                </p>
+                <Link
+                  href="/contact"
+                  className="inline-flex items-center gap-2 border border-primary/50 bg-primary px-5 py-3 text-sm font-bold text-white transition hover:bg-primary-dark"
+                >
+                  Ask us about this offer
+                  <span aria-hidden="true">→</span>
+                </Link>
               </div>
             </div>
           </article>

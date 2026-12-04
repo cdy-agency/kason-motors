@@ -15,12 +15,14 @@ type Props = {
   title: string;
   images: string[];
   compact?: boolean;
+  layout?: "slideshow" | "grid";
 };
 
 export default function PromotionFlyerGallery({
   title,
   images,
   compact = false,
+  layout = "slideshow",
 }: Props) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
@@ -28,14 +30,14 @@ export default function PromotionFlyerGallery({
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    if (!isPlaying || images.length < 2) return;
+    if (layout === "grid" || !isPlaying || images.length < 2) return;
 
     const intervalId = window.setInterval(() => {
       setActiveIndex((current) => (current + 1) % images.length);
     }, 5000);
 
     return () => window.clearInterval(intervalId);
-  }, [images.length, isPlaying]);
+  }, [images.length, isPlaying, layout]);
 
   const showPrevious = () => {
     setActiveIndex((current) => (current - 1 + images.length) % images.length);
@@ -72,6 +74,42 @@ export default function PromotionFlyerGallery({
 
   return (
     <div className={compact ? "" : "space-y-3"}>
+      {layout === "grid" ? (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
+          {images.map((image, index) => (
+            <button
+              key={`${image}-${index}`}
+              type="button"
+              onClick={() => {
+                setActiveIndex(index);
+                setLightboxOpen(true);
+              }}
+              aria-label={`View promotion flyer ${index + 1} full size`}
+              className="group relative overflow-hidden border border-line/25 bg-[#101210] text-left shadow-md transition duration-300 hover:border-primary-light hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light"
+            >
+              <span className="relative block aspect-[3/4]">
+                <Image
+                  src={image}
+                  alt={`${title} flyer ${index + 1}`}
+                  fill
+                  fetchPriority={index === 0 ? "high" : "auto"}
+                  unoptimized
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 560px"
+                  className="object-contain transition-transform duration-500 ease-out group-hover:scale-[1.02] motion-reduce:transition-none"
+                />
+              </span>
+              <span className="absolute inset-x-0 bottom-0 flex translate-y-full items-center justify-between bg-black/75 px-4 py-3 text-xs font-semibold text-white backdrop-blur-sm transition-transform duration-300 group-hover:translate-y-0 group-focus-visible:translate-y-0">
+                <span>Promotion flyer {index + 1}</span>
+                <span className="inline-flex items-center gap-2 text-primary-light">
+                  <Maximize2 size={14} />
+                  View full size
+                </span>
+              </span>
+            </button>
+          ))}
+        </div>
+      ) : (
+      <>
       <div className="relative overflow-hidden border border-line/25 bg-[#101210] shadow-xl shadow-black/20">
         <div
           className={
@@ -220,6 +258,8 @@ export default function PromotionFlyerGallery({
           ))}
         </div>
       ) : null}
+      </>
+      )}
 
       {lightboxOpen ? (
         <div
